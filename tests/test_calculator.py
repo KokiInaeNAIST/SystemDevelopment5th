@@ -108,28 +108,47 @@ class TestAddition:
         assert result == pytest.approx(expected)
 
 
-class TestSubtraction:
-    """Tests for the subtract method."""
-
-    def test_subtract_positive_numbers(self):
-        """Test subtracting positive numbers."""
-        # TODO: Implement
+@pytest.fixture
+def calc():
+    return Calculator()
 
 
-class TestMultiplication:
-    """Tests for the multiply method."""
-
-    def test_multiply_positive_numbers(self):
-        """Test multiplying positive numbers."""
-        # TODO: Implement
+@pytest.mark.parametrize("a,b,expected", [(10, 3, 7), (-2, -4, 2), (0, 3, -3), (2.5, 1, 1.5)])
+def test_subtract(calc, a, b, expected):
+    result = calc.subtract(a, b)
+    assert result == expected
 
 
-class TestDivision:
-    """Tests for the divide method."""
-
-    def test_divide_positive_numbers(self):
-        """Test dividing positive numbers."""
-        # TODO: Implement
+@pytest.mark.parametrize("a,b,expected", [(4, 5, 20), (-2, 3, -6), (0, 4, 0), (1.5, 3, 4.5)])
+def test_multiply(calc, a, b, expected):
+    result = calc.multiply(a, b)
+    assert result == expected
 
 
+@pytest.mark.parametrize("a,b,expected", [(7, 2, 3.5), (3, -2, -1.5), (0, 2, 0), (1, 0.5, 2)])
+def test_divide(calc, a, b, expected):
+    result = calc.divide(a, b)
+    assert result == expected
 
+
+def test_divide_by_zero(calc):
+    with pytest.raises(ValueError, match="^Cannot divide by zero$"):
+        calc.divide(3, 0)
+
+
+@pytest.mark.parametrize("operation", ["add", "subtract", "multiply", "divide"])
+@pytest.mark.parametrize("invalid", [-1_000_001, 1_000_001])
+@pytest.mark.parametrize("position", [0, 1])
+def test_out_of_range_operand(calc, operation, invalid, position):
+    operands = [2, 3]
+    operands[position] = invalid
+    with pytest.raises(InvalidInputException):
+        getattr(calc, operation)(*operands)
+
+
+@pytest.mark.parametrize("limit", [-1_000_000, 1_000_000])
+def test_both_limits_are_inclusive(calc, limit):
+    assert calc.add(limit, limit) == 2 * limit
+    assert calc.subtract(limit, -limit) == 2 * limit
+    assert calc.multiply(limit, limit) == 1_000_000_000_000
+    assert calc.divide(limit, limit) == 1
